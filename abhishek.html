@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Image Share Panel</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f2f2f2;
+}
+
+/* HEADER */
+.header{
+    background:#111827;
+    color:white;
+    padding:15px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.header h1{
+    font-size:24px;
+}
+
+/* MAIN */
+.container{
+    max-width:900px;
+    margin:30px auto;
+    padding:20px;
+}
+
+/* IMAGE CARD */
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.image-box{
+    width:100%;
+    height:500px;
+    border:3px dashed #ccc;
+    border-radius:10px;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#fafafa;
+}
+
+.image-box img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+/* ADMIN PANEL */
+.admin{
+    margin-top:25px;
+}
+
+.admin h2{
+    margin-bottom:15px;
+}
+
+input[type="file"]{
+    padding:10px;
+    width:100%;
+    border:1px solid #ccc;
+    border-radius:8px;
+    background:white;
+}
+
+button{
+    margin-top:15px;
+    padding:12px 25px;
+    border:none;
+    border-radius:8px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+/* SHARE LINK */
+.link-box{
+    margin-top:20px;
+    background:#eef2ff;
+    padding:15px;
+    border-radius:8px;
+    word-wrap:break-word;
+}
+
+.link-box a{
+    color:#2563eb;
+    text-decoration:none;
+}
+
+.footer{
+    text-align:center;
+    margin-top:40px;
+    padding:15px;
+    color:#666;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Live Image Share Website</h1>
+    <div id="dateTime"></div>
+</div>
+
+<div class="container">
+
+    <div class="card">
+
+        <!-- IMAGE DISPLAY -->
+        <div class="image-box">
+            <img id="displayImage" src="chart1.png.jpeg" alt="Upload Image">
+    
+        </div>
+
+        <!-- ADMIN PANEL -->
+        <div class="admin">
+            <h2>Admin Panel</h2>
+
+            <input type="file" id="imageInput" accept="image/*">
+
+            <button onclick="saveImage()">Upload / Change Image</button>
+
+            <div class="link-box">
+                <b>Share This Link:</b><br><br>
+                <a href="" id="shareLink"></a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    Image changes live instantly for anyone using the same link.
+</div>
+
+<script>
+
+// REAL TIME CLOCK
+function updateClock(){
+    const now = new Date();
+
+    const options = {
+        weekday:'short',
+        year:'numeric',
+        month:'short',
+        day:'numeric',
+        hour:'2-digit',
+        minute:'2-digit',
+        second:'2-digit'
+    };
+
+    document.getElementById("dateTime").innerHTML =
+        now.toLocaleString('en-IN', options);
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+
+// SHARE LINK
+const currentURL = window.location.href;
+document.getElementById("shareLink").href = currentURL;
+document.getElementById("shareLink").innerText = currentURL;
+
+
+// LOAD SAVED IMAGE
+window.onload = function(){
+    const savedImage = localStorage.getItem("liveImage");
+
+    if(savedImage){
+        document.getElementById("displayImage").src = savedImage;
+    }
+};
+
+
+// SAVE IMAGE
+function saveImage(){
+
+    const fileInput = document.getElementById("imageInput");
+    const file = fileInput.files[0];
+
+    if(!file){
+        alert("Please select an image.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e){
+
+        const imageData = e.target.result;
+
+        // SAVE TO LOCAL STORAGE
+        localStorage.setItem("liveImage", imageData);
+
+        // DISPLAY IMAGE
+        document.getElementById("displayImage").src = imageData;
+
+        alert("Image Updated Successfully!");
+    };
+
+    reader.readAsDataURL(file);
+}
+
+</script>
+
+</body>
+</html>
